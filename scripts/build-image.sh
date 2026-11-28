@@ -127,8 +127,9 @@ apt install -y udisks2 dialog
 # alsa-utils for amixer and arecord, and for alsactl in /usr/sbin, which is not
 # on the default path; openssh-server so the device is reachable over the
 # network after a fresh flash, without a keyboard attached; bash-completion so
-# the shell completes command and file names out of the box.
-apt install -y alsa-utils openssh-server bash-completion
+# the shell completes command and file names out of the box; ir-keytable for
+# ir-ctl, the only way to make the infrared blaster send a frame.
+apt install -y alsa-utils openssh-server bash-completion ir-keytable
 '
 
 log "Timezone + locale + keyboard (Europe/Istanbul, en_US.UTF-8, us/pc105)"
