@@ -32,6 +32,7 @@
 #                           Xiaomi-Redmi-Note-12.conf  (relative symlink to
 #                           the tapas.conf above)
 #                         etc/machine-info  (vendor, model, chassis for hostnamed)
+#                         usr/lib/udev/rules.d/60-tapas-iosched.rules
 #                         usr/lib/udev/rules.d/70-tapas-camera.rules
 #                         usr/lib/udev/rules.d/99-tapas-sensors.rules
 #                         usr/lib/udev/hwdb.d/61-gmobile-sm6225.hwdb
@@ -64,7 +65,7 @@ ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 KVER="${KVER:-}"                  # uname -r; detected from modules.tar.gz when empty
 KPKG_VER="${KPKG_VER:-}"          # Debian package version; derived from KVER when empty
 FW_VER="2.0.209-1"                  # firmware-xiaomi-sm6225; the vendor build it carries
-DEV_VER="0.1-10"                   # device-xiaomi-sm6225 Debian package version
+DEV_VER="0.1-11"                   # device-xiaomi-sm6225 Debian package version
 # Every board id of this design gets its DTB installed: the bootloader picks
 # one by board id, and both live in the same package.
 DTBS=(sm6225-xiaomi-tapas.dtb sm6225-xiaomi-topaz.dtb)
@@ -445,6 +446,7 @@ build_device() {
     need_file "$ucm/tapas.conf"
     need_file "$ucm/tapas-HiFi.conf"
     need_file "$root/usr/share/alsa/ucm2/conf.d/sm6225/Xiaomi-Redmi-Note-12.conf"
+    need_file "$root/usr/lib/udev/rules.d/60-tapas-iosched.rules"
     need_file "$root/usr/lib/udev/rules.d/70-tapas-camera.rules"
     need_file "$root/usr/lib/udev/hwdb.d/61-gmobile-sm6225.hwdb"
     need_file "$root/usr/share/u-boot-menu/conf.d/sm6225.conf"

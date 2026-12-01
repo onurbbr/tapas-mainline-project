@@ -87,6 +87,7 @@ staging/firmware/         install tree, copied verbatim into firmware-xiaomi-sm6
 
 staging/device/           install tree, copied verbatim into device-xiaomi-sm6225
   usr/lib/udev/hwdb.d/61-gmobile-sm6225.hwdb
+  usr/lib/udev/rules.d/60-tapas-iosched.rules
   usr/lib/udev/rules.d/70-tapas-camera.rules
   usr/lib/udev/rules.d/99-tapas-sensors.rules
   usr/lib/systemd/system/hexagonrpcd.service.d/tapas.conf
@@ -260,6 +261,15 @@ unit checks whether a provisioning session exists and, if not, runs
 already given up and stopped probing, the unit restarts it as a fallback.
 The link in `multi-user.target.wants/` starts the unit on every boot, since
 the very first card insertion after a boot needs it just as much.
+
+### Storage scheduler
+
+The root filesystem lives on an SD card or on UFS, both slow enough that the
+default `mq-deadline` scheduler lets one long sequential write hold the medium
+and stall everything else for seconds at a time. `60-tapas-iosched.rules`
+switches those disks to BFQ, which gives each process its own share instead of
+serving them first-come. It changes nothing for a single stream - read and
+write throughput stay where they were - and only the fairness between them.
 
 ---
 

@@ -1,0 +1,14 @@
+# Use BFQ for the boot medium.
+#
+# The phone boots from an SD card or from UFS, and both are slow enough that
+# the default mq-deadline scheduler lets a large sequential write - a package
+# unpack, a filesystem scan, a video file being copied - keep the medium busy
+# for long enough that the desktop's reads stall and the session feels frozen.
+# BFQ gives every process its own share of the medium, so the shell keeps
+# answering while something else writes.
+#
+# Nothing here changes throughput for a single stream; it is fairness that is
+# wanted, and only for the slow devices.  The rule matches the SD/eMMC nodes
+# and the UFS disks, not loop or network devices.
+ACTION=="add|change", KERNEL=="mmcblk[0-9]*", ATTR{queue/scheduler}="bfq"
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/scheduler}="bfq"
