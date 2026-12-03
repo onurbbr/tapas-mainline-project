@@ -11,6 +11,7 @@ algorithms:
       blackLevel: 4080
       # By sensor gain (demuxblklevel14's gain regions): gain, level
       blackLevelGain: [ 1, 4080, 1.1, 4080, 1.9, 4084, 2.1, 4084, 3.9, 4060, 4.1, 4060, 7.9, 4088, 8.1, 4088, 15.9, 4092, 16.1, 4092, 31.9, 4080, 32.1, 4080, 63.9, 4104, 64.1, 4104, 96, 4136, 200, 4136 ]
+  - Af:
   - Awb:
       # AWB reference points (refPtV1) on CamX's daylight locus, as
       # the gains that make each grey: Low Horizon Incandescent Fluorescent D50 D65 D75 High
