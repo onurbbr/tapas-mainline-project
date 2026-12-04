@@ -1,8 +1,16 @@
 # Build inputs that are large or machine-local, fetched or produced outside git.
 
-# Kernel build artifacts copied in from the workstation (Image, dtb, defconfig,
-# modules.tar.gz). The kernel itself is tracked in its own repository.
-staging/kernel/
+# Kernel build tree and the artifacts copied out of it, both produced by
+# scripts/build-kernel.sh.  staging/kernel/.gitkeep is tracked so the directory
+# exists in a fresh checkout.
+staging/kernel/linux/
+staging/kernel/out/
+
+# Bookkeeping build-kernel.sh keeps beside the tree: the branch it was last
+# built from and the checksum of the defconfig it applied.  Both are local
+# state, not input.
+staging/kernel/.kernel-branch
+staging/kernel/.kernel-defconfig.sum
 
 # Built packages.
 debs/

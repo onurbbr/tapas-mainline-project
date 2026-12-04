@@ -10,7 +10,8 @@
 # When invoked from build.sh, ROOT_DIR is inherited from the environment.
 #
 # Input directories (under STAGING):
-#   staging/kernel/   : Image, the board DTBs, sm6225_defconfig, modules.tar.gz
+#   staging/kernel/out/ : Image, the board DTBs, sm6225_defconfig, modules.tar.gz
+#                         (written by scripts/build-kernel.sh)
 #   staging/firmware/ : a complete install tree, copied verbatim into the package:
 #                         usr/lib/firmware/{aw87xxx_acf.bin, qca/, ath10k/,
 #                           qcom/{a630_sqe.fw, venus-6.0/, sm6225/{tplg,
@@ -87,7 +88,7 @@ need_file() { [[ -f "$1" ]] || die "not found: $1"; }
 
 # Finds the actual KVER inside modules.tar.gz (prevents packaging with wrong KVER).
 detect_kver_in_tarball() {
-    tar tzf "$STAGING/kernel/modules.tar.gz" \
+    tar tzf "$STAGING/kernel/out/modules.tar.gz" \
         | grep -E '^lib/modules/[^/]+/?$' \
         | head -n1 \
         | sed -E 's#^lib/modules/([^/]+)/?#\1#'
@@ -117,7 +118,7 @@ resolve_kernel_version() {
     local in_tar
 
     if [[ -z "$KVER" ]]; then
-        need_file "$STAGING/kernel/modules.tar.gz"
+        need_file "$STAGING/kernel/out/modules.tar.gz"
         in_tar="$(detect_kver_in_tarball)"
         [[ -n "$in_tar" ]] || die "lib/modules/<ver> not found inside modules.tar.gz"
         KVER="$in_tar"
@@ -130,13 +131,13 @@ resolve_kernel_version() {
 
 check_kernel_inputs() {
     resolve_kernel_version
-    need_file "$STAGING/kernel/Image"
-    need_file "$STAGING/kernel/sm6225_defconfig"
+    need_file "$STAGING/kernel/out/Image"
+    need_file "$STAGING/kernel/out/sm6225_defconfig"
     local dtb
     for dtb in "${DTBS[@]}"; do
-        need_file "$STAGING/kernel/$dtb"
+        need_file "$STAGING/kernel/out/$dtb"
     done
-    need_file "$STAGING/kernel/modules.tar.gz"
+    need_file "$STAGING/kernel/out/modules.tar.gz"
     local in_tar
     in_tar="$(detect_kver_in_tarball)"
     [[ -n "$in_tar" ]] || die "lib/modules/<ver> not found inside modules.tar.gz"
@@ -156,17 +157,17 @@ build_image() {
              "$pkgdir/usr/lib/linux-image-$KVER/qcom" \
              "$pkgdir/usr/share/doc/$IMGPKG"
 
-    cp "$STAGING/kernel/Image"            "$pkgdir/boot/vmlinuz-$KVER"
+    cp "$STAGING/kernel/out/Image"            "$pkgdir/boot/vmlinuz-$KVER"
     # The device trees live only in the distro location.  u-boot-update emits
     # "fdtdir /usr/lib/linux-image-$KVER/" and U-Boot then appends $fdtfile,
     # which is "qcom/sm6225-xiaomi-<board>.dtb"; /boot/dtbs is not consulted.
     local dtb
     for dtb in "${DTBS[@]}"; do
-        cp "$STAGING/kernel/$dtb"         "$pkgdir/usr/lib/linux-image-$KVER/qcom/"
+        cp "$STAGING/kernel/out/$dtb"         "$pkgdir/usr/lib/linux-image-$KVER/qcom/"
     done
-    cp "$STAGING/kernel/sm6225_defconfig" "$pkgdir/usr/share/doc/$IMGPKG/"
+    cp "$STAGING/kernel/out/sm6225_defconfig" "$pkgdir/usr/share/doc/$IMGPKG/"
     # Official Debian location for update-initramfs compression control.
-    cp "$STAGING/kernel/sm6225_defconfig" "$pkgdir/boot/config-$KVER"
+    cp "$STAGING/kernel/out/sm6225_defconfig" "$pkgdir/boot/config-$KVER"
 
     cat > "$pkgdir/DEBIAN/control" <<EOF
 Package: $IMGPKG
@@ -222,7 +223,7 @@ build_modules() {
     rm -rf "$pkgdir"
     mkdir -p "$pkgdir/DEBIAN"
 
-    tar xzf "$STAGING/kernel/modules.tar.gz" -C "$pkgdir/"
+    tar xzf "$STAGING/kernel/out/modules.tar.gz" -C "$pkgdir/"
 
     cat > "$pkgdir/DEBIAN/control" <<EOF
 Package: $MODPKG

@@ -75,6 +75,7 @@ QUP instances.
 
 ```
 build.sh                  build the boot image / SD card
+scripts/build-kernel.sh   builds the kernel, writes staging/kernel/out
 scripts/build-debs.sh     the package builder
 scripts/build-image.sh    image builder
 
@@ -115,8 +116,20 @@ sources/forensics/        vendor device trees, decompiled once and kept here
   base-soc.dts            the base Khaje/SM6225 SoC DT
 ```
 
-`staging/kernel/`, `debs/` and `images/` are **not** tracked; see `.gitignore`.
-Kernel build products are copied into `staging/kernel/` before packaging.
+`staging/kernel/linux/`, `staging/kernel/out/`, `debs/` and `images/` are
+**not** tracked; see `.gitignore`. `staging/kernel/.gitkeep` is, so the
+directory exists in a fresh checkout.
+
+`staging/kernel/linux/` is a clone of the kernel repository and
+`staging/kernel/out/` holds what `build-debs.sh` packages. Both are written by
+`scripts/build-kernel.sh`:
+
+```
+staging/kernel/
+  .gitkeep
+  linux/      clone of sm6225-mainline/kernels/linux, on the requested branch
+  out/        Image, the board DTBs, sm6225_defconfig, modules.tar.gz
+```
 
 ---
 
@@ -146,9 +159,10 @@ package there would be installed alongside the new one. `./build.sh clean`
 does both without building anything, and refuses to delete an image that is
 still attached to a loop device or whose `mnt/` is mounted.
 
-`staging/kernel/`, `staging/firmware/` and `staging/device/` are inputs and are
-never touched: `staging/kernel/` must hold the `Image`, the DTBs for both board
-ids, `sm6225_defconfig` and `modules.tar.gz` of the kernel being packaged.
+`staging/kernel/out/`, `staging/firmware/` and `staging/device/` are inputs and
+are never touched: `staging/kernel/out/` must hold the `Image`, the DTBs for
+both board ids, `sm6225_defconfig` and `modules.tar.gz` of the kernel being
+packaged.
 
 ---
 
