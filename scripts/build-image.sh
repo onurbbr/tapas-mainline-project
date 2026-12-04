@@ -149,7 +149,7 @@ chroot "$MNT" bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt install -y phosh-phone phosh-full gnome-sound-recorder \
-	gnome-text-editor nautilus gdm3- phosh-games-
+	gnome-text-editor nautilus pfs-utils- gdm3- phosh-games-
 '
 
 # Draw the phosh artwork on the splash, not plymouth's own distribution
