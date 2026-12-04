@@ -90,6 +90,7 @@ staging/device/           install tree, copied verbatim into device-xiaomi-sm622
   usr/lib/udev/hwdb.d/61-gmobile-sm6225.hwdb
   usr/lib/udev/rules.d/60-tapas-iosched.rules
   usr/lib/udev/rules.d/70-tapas-camera.rules
+  usr/lib/udev/rules.d/70-tapas-ufs.rules
   usr/lib/udev/rules.d/99-tapas-sensors.rules
   usr/lib/systemd/system/hexagonrpcd.service.d/tapas.conf
   usr/lib/systemd/system/iio-sensor-proxy.service.d/tapas.conf

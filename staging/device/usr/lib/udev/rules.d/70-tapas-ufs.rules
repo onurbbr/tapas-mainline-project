@@ -1,0 +1,23 @@
+# Hide Android's partitions from the desktop.
+#
+# The UFS carries the Android layout: the bootloader, the modem and DSP
+# firmware images, the rescue system, the Android system image and the
+# persisted calibration data.  Several of them hold a filesystem the kernel
+# can mount (ext4, f2fs, erofs, vfat), so Nautilus lists every one of them
+# under Files, offering "67 MB Volume", "rescue", "dsp" and friends to anyone
+# who opens the file manager.
+#
+# udisks2 is the service the desktop asks about block devices, and it skips
+# anything marked with UDISKS_IGNORE.  Marking the UFS partitions that way
+# removes them from Nautilus, from the file chooser and from anything else
+# that enumerates volumes, without touching the partition table and without
+# affecting the SD card the system boots from or a USB stick, which have
+# their own ID_PATH.
+#
+# userdata is deliberately left out: it is where an installation that boots
+# from the internal storage keeps its root filesystem, and the file manager
+# is how that installation is reached.  DEVTYPE restricts the rule to
+# partitions so the disks themselves are untouched.
+SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", \
+	ENV{ID_PATH}=="*ufshc*", ENV{ID_PART_ENTRY_NAME}!="userdata", \
+	ENV{UDISKS_IGNORE}="1"
