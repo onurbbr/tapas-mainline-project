@@ -148,29 +148,29 @@ log "Installing Phosh Mobile"
 chroot "$MNT" bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt install -y phosh-phone phosh-full phosh-games-
+apt install -y phosh-phone phosh-full gnome-sound-recorder \
+	gnome-text-editor nautilus gdm3- phosh-games-
 '
 
-# plymouth arrives as a Recommends of the desktop packages, and which theme it
-# draws is not decided by them: plymouth-theme-phosh registers phosh as the
-# default.plymouth alternative, but plymouth-set-default-theme looks at
+# Draw the phosh artwork on the splash, not plymouth's own distribution
+# default.  plymouth-theme-phosh registers "phosh" as the default.plymouth
+# alternative, but plymouth-set-default-theme looks at
 # /etc/plymouth/plymouthd.conf first, then /usr/share/plymouth/plymouthd.defaults,
-# and only then at the alternatives link.  Since plymouthd.defaults names
-# ceratopsian, that is what the initramfs hook copies, while the root
-# filesystem kept pointing at phosh.  The two disagreed and the image booted
-# with no splash at all.
+# and only then at the alternatives link.  plymouthd.defaults names another
+# theme, so relying on the alternative alone leaves the initramfs hook copying
+# one theme while plymouthd loads another - and the image then boots with no
+# splash at all.
 #
-# Stay with plymouth's own distribution default rather than the phosh
-# artwork, and state it in plymouthd.conf.  That file is carried into the
+# Naming the theme in plymouthd.conf settles it: the file is carried into the
 # initramfs, it outranks both the alternatives link and plymouthd.defaults,
 # and it makes the hook copy exactly the theme plymouthd will load.
 log "Selecting the plymouth theme"
 chroot "$MNT" bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt install -y plymouth plymouth-label
+apt install -y plymouth plymouth-label plymouth-theme-phosh
 mkdir -p /etc/plymouth
-printf "%s\n" "[Daemon]" "Theme=ceratopsian" > /etc/plymouth/plymouthd.conf
+printf "%s\n" "[Daemon]" "Theme=phosh" > /etc/plymouth/plymouthd.conf
 '
 
 # --- 4) fstab ---------------------------------------------------------------
