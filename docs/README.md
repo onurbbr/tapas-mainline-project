@@ -30,12 +30,12 @@ claim is made for anything that was not actually exercised.
 | Third microphone (ADC3 / AMIC4) | Untested — wired in the device tree, never exercised | [audio](audio.md) |
 | Haptics | Working — on/off only, the enable GPIO is the single control | [status](status.md) |
 | Sensors | Working — accelerometer, ambient light, compass | [status](status.md) |
-| Camera capture | Working, RAW only — rear main, front, ultra wide | [camera](camera.md) |
-| Camera lens | Working in the kernel — `focus_absolute` moves the voice coil | [camera](camera.md) |
-| ISP / 3A | Missing — no mainline ISP, so cameras deliver RAW Bayer | [camera](camera.md) |
+| Camera capture | Working — rear main, front, ultra wide; RGB through the soft ISP | [camera](camera.md) |
+| Camera lens | Working — `focus_absolute` moves the voice coil | [camera](camera.md) |
+| ISP / 3A | Working in software — libcamera's soft ISP, patched and installed | [camera](camera.md) |
+| Autofocus | Working — continuous AF in the software ISP, holds between apps | [autofocus](autofocus.md) |
 | Video decode | Working — H.264, HEVC and VP9 through `iris` | [video decode](video-decode.md) |
 | Proximity | Partial — readings arrive, `NEAR` never triggers | [proximity](proximity.md) |
-| Autofocus | Open in userspace — kernel side done, no AF above it | [autofocus](autofocus.md) |
 | Rear macro camera | Open — the sensor probes, no frames arrive | [macro camera](camera-macro.md) |
 | Voice call | Parked — the DSP rejects the voice graph | [voice call](voice-call.md) |
 

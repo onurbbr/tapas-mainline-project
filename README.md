@@ -74,8 +74,8 @@ QUP instances.
 ## Repository layout
 
 ```
-build.sh                  build the boot image / SD card
-scripts/build-kernel.sh   builds the kernel, writes staging/kernel/out
+build.sh                  one entry point: deps, kernel, debs, image, clean
+scripts/build-kernel.sh   fetches and builds the kernel, writes staging/kernel/out
 scripts/build-debs.sh     the package builder
 scripts/build-image.sh    image builder
 
@@ -137,12 +137,23 @@ staging/kernel/
 ## Building an image
 
 ```
-sudo ./build.sh                                  # user:user, password:0000
-sudo ./build.sh --user onur --password 1234      # your own account
-sudo ./build.sh debs                             # packages only, no root needed
+sudo ./build.sh deps                             # build-essential, cross gcc, libssl/libelf,
+                                                 # dpkg-dev, debootstrap, qemu-user binfmt
+./build.sh kernel                                # clone/fetch, build, write staging/kernel/out
+./build.sh debs                                  # packages only, no root needed
 sudo ./build.sh image                            # image only
-sudo ./build.sh clean                            # drop what the last run left
+sudo ./build.sh all                              # deps -> kernel -> debs -> image
+./build.sh clean                                 # drop debs, image and staging/kernel/out
 ```
+
+`kernel` and `deps` are new; `all` used to mean `debs -> image` and now runs
+all four stages in order. The kernel stage takes `--kernel-branch NAME`
+(default `sm6225-tapas`) and `--kernel-source URL`, checks that the branch
+exists before fetching anything, deletes the clone when the repository
+changes (never while it is dirty) and keeps `staging/kernel/linux/out` so a
+second run only compiles what changed. Run it again after switching branches
+and it starts from scratch, because the objects belong to the branch that was
+just left.
 
 The account created inside the image is `user` with password `0000` unless
 `--user` / `--password` say otherwise; the same value can be given to the image
@@ -160,10 +171,11 @@ package there would be installed alongside the new one. `./build.sh clean`
 does both without building anything, and refuses to delete an image that is
 still attached to a loop device or whose `mnt/` is mounted.
 
-`staging/kernel/out/`, `staging/firmware/` and `staging/device/` are inputs and
-are never touched: `staging/kernel/out/` must hold the `Image`, the DTBs for
-both board ids, `sm6225_defconfig` and `modules.tar.gz` of the kernel being
-packaged.
+`staging/kernel/out/`, `staging/firmware/` and `staging/device/` are inputs to
+the `debs` stage: `staging/kernel/out/` holds the `Image`, the DTBs for both
+board ids, `sm6225_defconfig` and `modules.tar.gz` of the kernel being packaged.
+`staging/kernel/out/` is the one input a stage rewrites — `build.sh clean`
+empties it and the `kernel` stage refills it.
 
 ---
 

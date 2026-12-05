@@ -1,6 +1,6 @@
 # Tapas — project status
 
-Xiaomi Redmi Note 12 4G (tapas / SM6225) mainline port.
+Xiaomi Redmi Note 12 (tapas / SM6225) mainline port.
 
 This is the summary. Each topic has a document of its own with the
 measurements, the things that were ruled out and the commands used; the
@@ -8,19 +8,25 @@ measurements, the things that were ruled out and the commands used; the
 
 ## Kernel trees
 
-| Tree | Branch | Base | Commits | State |
-|---|---|---|---|---|
-| `Kernels/linux-7.4` | `sm6225-tapas` | Linux v7.4-rc1 | 82 | **current** — pushed to [gitlab.nura.eco](https://gitlab.nura.eco/sm6225-mainline/kernels/linux/-/tree/sm6225-tapas) |
-| `Kernels/linux-7.3` | `sm6225` | Linux v7.3 | 104 | frozen — pushed to `github.com:onurbbr/linux` |
+The kernel lives in its own repository
+(`git@gitlab.nura.eco:sm6225-mainline/kernels/linux.git`); this repository only
+builds and packages it.
 
-The 7.4 tree is where development continues. The 7.3 tree is kept for
-reference only; nothing new lands there.
+| Branch | Head | State |
+|---|---|---|
+| `sm6225-tapas` | `de14b3817d05` | **stable** — everything validated on hardware |
+| `sm6225-tapas-experimental` | `b4f195364eb6` | stable plus nine `EXPERIMENTAL:` commits (charge pump, SIM tray, MPM) |
+| `sm6225` (7.3 tree) | — | frozen, reference only |
 
-- Installed on the device at the time of writing: `7.3.0-sm6225-upstream+`;
-  the 7.4 tree builds cleanly but a 7.4 image was not installed yet
-- Distribution: Debian, booting from SD card (Android occupies the other boot
-  slot)
-- Packaging: `scripts/build-debs.sh` in this repository
+`scripts/build-kernel.sh` clones or fetches the tree into
+`staging/kernel/linux/`, builds it and writes `staging/kernel/out/`;
+`./build.sh kernel` wraps it.
+
+- Installed on the device at the time of writing: `7.4.0-rc1-sm6225`
+- Distribution: Debian sid, booting from the **SD card** (the UFS holds Android)
+- libcamera is patched (autofocus, EGL debayer) and the six packages are held
+  at `0.7.2-1`
+- Packaging: `scripts/build-debs.sh`, driven by `build.sh`
 
 ---
 
@@ -36,8 +42,9 @@ reference only; nothing new lands there.
 | Audio capture | Handset + top microphone together, headset boom microphone on jack | [audio.md](audio.md) |
 | Haptics | On/off only; the enable GPIO is the single control | — |
 | Sensors | Accelerometer, ambient light, compass | — |
-| Camera capture | Rear main, front and rear ultra wide, RAW Bayer | [camera.md](camera.md) |
+| Camera capture | Rear main, front and rear ultra wide, RGB through libcamera's software ISP | [camera.md](camera.md) |
 | Camera lens | V4L2 `focus_absolute` moves the voice coil | [camera.md](camera.md) |
+| Autofocus | Continuous AF in libcamera's soft IPA (patched 0.7.2) | [autofocus.md](autofocus.md) |
 | Video decode | H.264, HEVC, VP9 through `iris` | [video-decode.md](video-decode.md) |
 
 ## What does not work, or only partly works
