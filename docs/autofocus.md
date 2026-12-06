@@ -1,8 +1,9 @@
 # Tapas — autofocus
 
-**Status:** WORKING · continuous autofocus runs inside the software ISP; the
-rear main camera focuses itself, and the lens position survives between
-applications
+**Status:** OFF · the kernel control works and the libcamera patches exist,
+but the tuning file deliberately does not list the `Af` algorithm. We wait
+for libcamera to carry autofocus for the software ISP upstream instead of
+shipping a patched IPA to every user.
 
 | | |
 |---|---|
@@ -11,7 +12,7 @@ applications
 | Driver | `dw9719` in DW9800K mode, `compatible = "giantec,gt9764", "dongwoon,dw9800k"` |
 | Supply | `cam_vaf_2p8`, a `regulator-fixed` on TLMM 101 at 2.8 V |
 | Control | `V4L2_CID_FOCUS_ABSOLUTE`, 0–1023 |
-| Consumer | `Af` algorithm in libcamera 0.7.2's soft IPA |
+| Consumer | `Af` algorithm in libcamera's soft IPA — not enabled |
 
 ## The kernel side works
 
@@ -28,11 +29,30 @@ Two vendor details had to be reproduced: the actuator needs `0x02 = 0x02`,
 16-bit write to `0x03`. `dw9768` clears `0x02` and puts the part to sleep, so
 `dw9719` is the correct driver even though the part is in the dw9768 family.
 
-## Autofocus above the kernel
+## Why it is switched off
 
-libcamera 0.7.2 as shipped has no AF in the software ISP. This project carries
-two patches in `sources/patches/libcamera/` and installs the result as Debian
-packages at version `0.7.2-1`, held with `apt-mark hold`:
+Upstream libcamera 0.7.2 has no autofocus in the software ISP. This project
+worked it out end to end — the patches below, the missing variance
+computation, the stability fixes — and it runs on the device, but shipping it
+means shipping a patched `libcamera0.7`, `libcamera-ipa` and the rest of the
+stack, held with `apt-mark hold`, to every user. The decision was to wait for
+the upstream work instead and keep the device on the distribution's libcamera.
+
+Concretely:
+
+- `s5kjn1.yaml`, the rear main camera's tuning file (shipped by the **device
+  package**), has no `Af` entry, exactly as `go-chromatix2libcamera` generated
+  it. The soft ISP instantiates only the algorithms a tuning file lists, so
+  nothing autofocuses.
+- The manual path stays: `focus_absolute` on the VCM subdev, or a small
+  control application.
+- The patches are kept in `sources/patches/libcamera/` for the day upstream
+  catches up; enabling AF again is the one-line tuning edit documented below.
+
+## The patches, kept for later
+
+Two patches in `sources/patches/libcamera/`, applied to a `0.7.2-1` source
+tree and built as Debian packages (see `patches/libcamera/README.md`):
 
 - **`libcamera-0.7.2-autofocus.patch`** — the patchwork series 6375 *Autofocus
   basics for software ISP*, plus what the series leaves out. The series adds a
@@ -45,7 +65,7 @@ packages at version `0.7.2-1`, held with `apt-mark hold`:
   the origin instead of the centre, and the picture was visibly offset to one
   side.
 
-### How it behaves
+### How it behaved when enabled
 
 - Statistics come out every fourth frame and the search ignores the first few,
   so a full acquisition takes at least ~40 frames. `cam --capture=60` is enough.
@@ -55,36 +75,35 @@ packages at version `0.7.2-1`, held with `apt-mark hold`:
 - The IPA runs in its own process per stream, so nothing survives between
   applications in memory. The last good position is written to
   `/tmp/.libcamera-af-focus` and read back at the start of the next stream.
-- `bms`-style dashboards aside, the observable is `focus_absolute` on the VCM
-  subdev plus the `Focus stats:` lines at `LIBCAMERA_LOG_LEVELS=IPASoftIspAf:0`.
+- The observable is `focus_absolute` on the VCM subdev plus the `Focus stats:`
+  lines at `LIBCAMERA_LOG_LEVELS=IPASoftIspAf:0`.
 
-### Turning it off
+### Turning it back on
 
-`s5kjn1.yaml` (the rear main camera's tuning file, shipped by the **device
-package**) turns the algorithm on with one line:
+With the patched libcamera installed, `s5kjn1.yaml` turns the algorithm on
+with one line:
 
 ```
 algorithms:
   - BlackLevel:
-  - Af:            # comment this out to disable
+  - Af:
   - Awb:
 ```
 
 It must sit before `Awb:` and after `BlackLevel:`'s block — `BlackLevel` owns
 sub-keys (`blackLevel`, `blackLevelGain`) and an entry inserted directly after
 it captures them. No reboot is needed; the file is read when a stream starts.
-`sources/tools/af-toggle.sh` does the edit (`status|on|off|restart`).
 
-Disabling matters because two writers fight otherwise: the algorithm and any
-manual tool (`cameractrl`, `v4l2-ctl`) both write `focus_absolute`.
+Two writers fight while it is on: the algorithm and any manual tool
+(`cameractrl`, `v4l2-ctl`) both write `focus_absolute`.
 
 ## Applications
 
 | Application | Path to libcamera | Autofocus |
 |---|---|---|
-| GNOME Camera (`gnome-snapshot`) | PipeWire camera portal → `libspa-0.2-libcamera` → `libcamera.so.0.7` | yes |
-| Kamoso (GStreamer) | `libcamerasrc` → `libcamera.so.0.7` | yes, but its own camera manager competes with WirePlumber for `/dev/media0` |
-| `cam` (libcamera-tools) | direct | yes, good for measuring |
+| GNOME Camera (`gnome-snapshot`) | PipeWire camera portal → `libspa-0.2-libcamera` → `libcamera.so.0.7` | with a patched libcamera |
+| Kamoso (GStreamer) | `libcamerasrc` → `libcamera.so.0.7` | with a patched libcamera, but its own camera manager competes with WirePlumber for `/dev/media0` |
+| `cam` (libcamera-tools) | direct | with a patched libcamera, good for measuring |
 | Megapixels | raw V4L2 / media-request, no libcamera | no |
 | cameractrl | raw V4L2 `VIDIOC_S_CTRL` | no — it *is* the manual focus UI |
 
@@ -95,9 +114,10 @@ open, so run `cam` with every camera application closed (or
 ## Known limits
 
 - Only the rear main camera has an actuator; the front and ultra-wide modules
-  have nothing to move, and the `Af` entry does nothing for them.
+  have nothing to move, and an `Af` entry would do nothing for them.
 - The variance is histogram-derived, so its magnitude is not calibrated. The
   hill-climbing only needs the ordering, but the "is it still focused" test
-  needed its threshold raised (0.5 → 0.75) to stop restarting on noise.
+  needed its threshold raised (0.5 → 0.75) to stop restarting on noise. This
+  is part of why it waits for upstream.
 - Nothing in the portal forwards AF controls to the application, so there is no
   way for an app to say "focus here". It is continuous AF only.

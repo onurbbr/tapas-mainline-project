@@ -33,7 +33,7 @@ claim is made for anything that was not actually exercised.
 | Camera capture | Working — rear main, front, ultra wide; RGB through the soft ISP | [camera](camera.md) |
 | Camera lens | Working — `focus_absolute` moves the voice coil | [camera](camera.md) |
 | ISP / 3A | Working in software — libcamera's soft ISP, patched and installed | [camera](camera.md) |
-| Autofocus | Working — continuous AF in the software ISP, holds between apps | [autofocus](autofocus.md) |
+| Autofocus | Off — the kernel control works; the tuning file stays without `Af` until libcamera has it upstream | [autofocus](autofocus.md) |
 | Video decode | Working — H.264, HEVC and VP9 through `iris` | [video decode](video-decode.md) |
 | Proximity | Partial — readings arrive, `NEAR` never triggers | [proximity](proximity.md) |
 | Rear macro camera | Open — the sensor probes, no frames arrive | [macro camera](camera-macro.md) |
@@ -48,7 +48,7 @@ claim is made for anything that was not actually exercised.
 | [camera.md](camera.md) | Four modules, the CSIPHY/CSID/VFE pipeline, the PLL problem, the accessories (voice coil, EEPROM, flash LED) |
 | [video-decode.md](video-decode.md) | Why `iris` and not `venus`, the three fixes it needed, measured decode results |
 | [proximity.md](proximity.md) | The boot race that hid the sensor, and why the raw range cannot be thresholded |
-| [autofocus.md](autofocus.md) | The GT9764 actuator, the working kernel control, and the missing userspace stack |
+| [autofocus.md](autofocus.md) | The GT9764 actuator, the working kernel control, and why AF is switched off |
 | [camera-macro.md](camera-macro.md) | The GC02M1 that probes but never streams, and the eleven hypotheses already ruled out |
 | [voice-call.md](voice-call.md) | Why call audio does not go through this card, and where the AudioReach work stopped |
 

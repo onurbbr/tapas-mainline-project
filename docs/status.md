@@ -44,7 +44,7 @@ builds and packages it.
 | Sensors | Accelerometer, ambient light, compass | — |
 | Camera capture | Rear main, front and rear ultra wide, RGB through libcamera's software ISP | [camera.md](camera.md) |
 | Camera lens | V4L2 `focus_absolute` moves the voice coil | [camera.md](camera.md) |
-| Autofocus | Continuous AF in libcamera's soft IPA (patched 0.7.2) | [autofocus.md](autofocus.md) |
+| Autofocus | Off — no `Af` in the tuning file until libcamera has it upstream | [autofocus.md](autofocus.md) |
 | Video decode | H.264, HEVC, VP9 through `iris` | [video-decode.md](video-decode.md) |
 
 ## What does not work, or only partly works
