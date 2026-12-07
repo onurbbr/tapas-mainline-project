@@ -148,8 +148,14 @@ log "Installing Phosh Mobile"
 chroot "$MNT" bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
+# loupe, showtime and errands are the GNOME image viewer, video player and
+# to-do app that phosh-full does not pull in; endeavour and livi are the
+# document and video apps it does, and both are heavier than what this phone
+# wants.  The trailing hyphens, like pfs-utils-, gdm3- and phosh-games-,
+# remove a package the metapackages would otherwise install.
 apt install -y phosh-phone phosh-full gnome-sound-recorder \
-	gnome-text-editor nautilus pfs-utils- gdm3- phosh-games-
+	gnome-text-editor nautilus loupe showtime errands \
+	pfs-utils- gdm3- phosh-games- endeavour- livi-
 '
 
 # Draw the phosh artwork on the splash, not plymouth's own distribution
