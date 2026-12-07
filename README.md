@@ -190,9 +190,9 @@ empties it and the `kernel` stage refills it.
 
 `firmware-xiaomi-sm6225` depends on `qrtr-tools`, `rmtfs`, `tqftpserv`,
 `protection-domain-mapper` and `libssc2`.
-`device-xiaomi-sm6225` depends on `alsa-ucm-conf`, `hexagonrpcd`,
-`iio-sensor-proxy`, `libcamera-ipa`, `libcamera0.7`, `qcom-phone-utils`,
-`u-boot-menu` and the three packages above.
+`device-xiaomi-sm6225` depends on `alsa-ucm-conf`, `fake-hwclock`,
+`hexagonrpcd`, `iio-sensor-proxy`, `libcamera-ipa`, `libcamera0.7`,
+`qcom-phone-utils`, `u-boot-menu` and the three packages above.
 
 ### Building
 

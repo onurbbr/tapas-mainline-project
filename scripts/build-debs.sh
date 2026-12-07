@@ -67,7 +67,7 @@ ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 KVER="${KVER:-}"                  # uname -r; detected from modules.tar.gz when empty
 KPKG_VER="${KPKG_VER:-}"          # Debian package version; derived from KVER when empty
 FW_VER="2.0.209-1"                  # firmware-xiaomi-sm6225; the vendor build it carries
-DEV_VER="0.1-13"                   # device-xiaomi-sm6225 Debian package version
+DEV_VER="0.1-14"                   # device-xiaomi-sm6225 Debian package version
 # Every board id of this design gets its DTB installed: the bootloader picks
 # one by board id, and both live in the same package.
 DTBS=(sm6225-xiaomi-tapas.dtb sm6225-xiaomi-topaz.dtb)
@@ -525,7 +525,7 @@ Version: $DEV_VER
 Section: misc
 Priority: optional
 Architecture: arm64
-Depends: alsa-ucm-conf, hexagonrpcd, iio-sensor-proxy, libcamera-ipa, libcamera0.7, qcom-phone-utils, u-boot-menu, $FWPKG (= $FW_VER), $IMGPKG (= $KPKG_VER), $MODPKG (= $KPKG_VER)
+Depends: alsa-ucm-conf, fake-hwclock, hexagonrpcd, iio-sensor-proxy, libcamera-ipa, libcamera0.7, qcom-phone-utils, u-boot-menu, $FWPKG (= $FW_VER), $IMGPKG (= $KPKG_VER), $MODPKG (= $KPKG_VER)
 Maintainer: $MAINTAINER
 Description: Device files for Xiaomi Redmi Note 12 4G / 4G NFC (SM6225)
  ALSA UCM config for SM6225, the libcamera tuning files and the camera and
